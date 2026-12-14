@@ -1,0 +1,32 @@
+services:
+    khmer-tts:
+        build:
+            context: .
+            dockerfile: Dockerfile
+            args:
+                HF_TOKEN: ${HF_TOKEN:-}
+        image: khmer-spark-tts:latest
+        container_name: khmer-spark-tts
+        ports:
+            - "8000:8000"
+        volumes:
+            - ./Khmer-Spark-TTS:/app/pretrained_models/Khmer-Spark-TTS:Z
+        devices:
+            - nvidia.com/gpu=all
+        security_opt:
+            - label=disable
+        restart: unless-stopped
+        deploy:
+            resources:
+                reservations:
+                    devices:
+                        - driver: nvidia
+                          count: 1
+                          capabilities: [gpu]
+        healthcheck:
+            test:
+                ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+            interval: 30s
+            timeout: 10s
+            retries: 3
+            start_period: 40s

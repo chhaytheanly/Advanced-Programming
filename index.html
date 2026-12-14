@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta
+            name="description"
+            content="Turn Khmer writing into expressive, natural-sounding speech."
+        />
+        <title>Khmer Spark-TTS — Khmer voice studio</title>
+        <style>
+            :root {
+                color-scheme: light;
+                font-family:
+                    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+                    "Segoe UI", sans-serif;
+                color: #202338;
+                background: #f7f7fb;
+                font-synthesis: none;
+                text-rendering: optimizeLegibility;
+                --ink: #202338;
+                --muted: #73778b;
+                --line: #e7e8f0;
+                --purple: #6548dc;
+                --purple-dark: #5235c8;
+                --surface: #fff;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                min-width: 320px;
+                min-height: 100vh;
+                margin: 0;
+                background:
+                    radial-gradient(ellipse at 82% 0%, #eeeaff 0, transparent 34rem),
+                    #f7f7fb;
+            }
+
+            button,
+            textarea,
+            select,
+            input {
+                font: inherit;
+            }
+
+            .page-shell {
+                width: min(100% - 40px, 760px);
+                margin: 0 auto;
+                padding: 38px 0 56px;
+            }
+
+            .topbar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 48px;
+            }
+
+            .brand {
+                display: inline-flex;
+                align-items: center;
+                gap: 11px;
+                color: var(--ink);
+                font-size: 15px;
+                font-weight: 750;
+                letter-spacing: -0.02em;
+                text-decoration: none;
+            }
+
+            .brand-mark {
+                display: grid;
+                width: 38px;
+                height: 38px;
+                place-items: center;
+                border-radius: 12px;
+                color: #fff;
+                background: linear-gradient(145deg, #8368f2, #583bd0);
+                box-shadow: 0 6px 15px #6548dc35;
+            }
+
+            .brand-mark svg {
+                width: 21px;
+                height: 21px;
+            }
+
+            .language-tag {
+                display: inline-flex;
+                align-items: center;
+                gap: 7px;
+                padding: 8px 12px;
+                border: 1px solid var(--line);
+                border-radius: 999px;
+                color: #5f6378;
+                background: #ffffffc9;
+                font-size: 12px;
+                font-weight: 650;
+            }
+
+            .language-tag::before {
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: #41b887;
+                content: "";
+            }
+
+            .intro {
+                margin: 0 auto 27px;
+                text-align: center;
+            }
+
+            .eyebrow {
+                margin: 0 0 12px;
+                color: var(--purple);
+                font-size: 11px;
+                font-weight: 750;
+                letter-spacing: 0.13em;
+                text-transform: uppercase;
+            }
+
+            h1 {
+                margin: 0;
+                font-size: clamp(30px, 5vw, 42px);
+                font-weight: 760;
+                letter-spacing: -0.055em;
+                line-height: 1.12;
+            }
+
+            .intro-copy {
+                max-width: 480px;
+                margin: 13px auto 0;
+                color: var(--muted);
+                font-size: 15px;
+                line-height: 1.65;
+            }
+
+            .studio-card {
+                padding: clamp(22px, 5vw, 36px);
+                border: 1px solid #e9e9f1;
+                border-radius: 20px;
+                background: var(--surface);
+                box-shadow:
+                    0 20px 55px #29214d0b,
+                    0 2px 8px #29214d05;
+            }
+
+            .section-heading {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                margin-bottom: 24px;
+            }
+
+            .step-number {
+                display: grid;
+                flex: 0 0 34px;
+                width: 34px;
+                height: 34px;
+                place-items: center;
+                border-radius: 11px;
+                color: var(--purple);
+                background: #f0edff;
+                font-size: 13px;
+                font-weight: 750;
+            }
+
+            .section-heading h2 {
+                margin: 0;
+                font-size: 16px;
+                font-weight: 720;
+                letter-spacing: -0.025em;
+            }
+
+            .section-heading p {
+                margin: 3px 0 0;
+                color: var(--muted);
+                font-size: 12px;
+            }
+
+            .field-label {
+                display: block;
+                margin-bottom: 8px;
+                color: #36394e;
+                font-size: 13px;
+                font-weight: 680;
+            }
+
+            .field-label .optional {
+                margin-left: 4px;
+                color: #9295a5;
+                font-size: 11px;
+                font-weight: 500;
+            }
+
+            textarea,
+            select {
+                width: 100%;
+                border: 1px solid #dedfe9;
+                border-radius: 10px;
+                outline: none;
+                color: var(--ink);
+                background-color: #fff;
+                transition:
+                    border-color 150ms ease,
+                    box-shadow 150ms ease;
+            }
+
+            textarea {
+                display: block;
+                min-height: 154px;
+                padding: 15px 16px;
+                resize: vertical;
+                font-size: 15px;
+                line-height: 1.75;
+            }
+
+            textarea::placeholder {
+                color: #aaadbb;
+            }
+
+            select {
+                height: 46px;
+                padding: 0 38px 0 13px;
+                appearance: none;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2373778b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+                background-repeat: no-repeat;
+                background-position: right 13px center;
+                font-size: 14px;
+            }
+
+            textarea:focus,
+            select:focus,
+            .file-picker:focus-within {
+                border-color: #8a75ec;
+                box-shadow: 0 0 0 3px #6548dc19;
+            }
+
+            .field-meta {
+                display: flex;
+                justify-content: space-between;
+                gap: 12px;
+                margin-top: 7px;
+                color: #898d9e;
+                font-size: 11px;
+            }
+
+            .settings {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 14px;
+                margin-top: 25px;
+            }
+
+            .upload-section {
+                margin-top: 26px;
+            }
+
+            .file-picker {
+                display: flex;
+                min-height: 76px;
+                align-items: center;
+                gap: 13px;
+                padding: 14px 16px;
+                border: 1px dashed #d7d4e8;
+                border-radius: 11px;
+                background: #faf9ff;
+                transition:
+                    border-color 150ms ease,
+                    background 150ms ease,
+                    box-shadow 150ms ease;
+            }
+
+            .file-picker:hover,
+            .file-picker:focus-within {
+                border-color: #9c8be9;
+                background: #f7f5ff;
+            }
+
+            .upload-icon {
+                display: grid;
+                flex: 0 0 38px;
+                width: 38px;
+                height: 38px;
+                place-items: center;
+                border-radius: 10px;
+                color: var(--purple);
+                background: #eeebff;
+            }
+
+            .upload-icon svg {
+                width: 19px;
+                height: 19px;
+            }
+
+            .file-copy {
+                min-width: 0;
+                flex: 1;
+            }
+
+            .file-copy strong,
+            .file-copy span {
+                display: block;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .file-copy strong {
+                color: #37394e;
+                font-size: 12px;
+                font-weight: 680;
+            }
+
+            .file-copy span {
+                margin-top: 4px;
+                color: #898d9e;
+                font-size: 11px;
+            }
+
+            .file-picker input {
+                max-width: 125px;
+                color: #66697c;
+                font-size: 11px;
+            }
+
+            .file-picker input::file-selector-button {
+                padding: 7px 9px;
+                border: 1px solid #dedbea;
+                border-radius: 7px;
+                color: #4c3a9d;
+                background: #fff;
+                font: inherit;
+                font-weight: 650;
+                cursor: pointer;
+            }
+
+            .hint {
+                margin: 8px 0 0;
+                color: #85899a;
+                font-size: 11px;
+                line-height: 1.5;
+            }
+
+            .generate-button {
+                display: flex;
+                width: 100%;
+                min-height: 52px;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                margin-top: 28px;
+                border: 0;
+                border-radius: 11px;
+                color: #fff;
+                background: linear-gradient(105deg, #674bdd, #785ae8);
+                box-shadow: 0 7px 16px #6548dc32;
+                font-size: 14px;
+                font-weight: 720;
+                cursor: pointer;
+                transition:
+                    transform 150ms ease,
+                    box-shadow 150ms ease,
+                    background 150ms ease;
+            }
+
+            .generate-button:hover:not(:disabled) {
+                transform: translateY(-1px);
+                background: linear-gradient(105deg, #5b3fcf, #6d4fdc);
+                box-shadow: 0 9px 20px #6548dc42;
+            }
+
+            .generate-button:focus-visible,
+            .file-picker input:focus-visible {
+                outline: 3px solid #a798f5;
+                outline-offset: 3px;
+            }
+
+            .generate-button:disabled {
+                box-shadow: none;
+                cursor: wait;
+                opacity: 0.75;
+            }
+
+            .generate-button svg {
+                width: 18px;
+                height: 18px;
+            }
+
+            .spinner {
+                display: none;
+                width: 17px;
+                height: 17px;
+                border: 2px solid #ffffff72;
+                border-top-color: #fff;
+                border-radius: 50%;
+                animation: spin 700ms linear infinite;
+            }
+
+            .generate-button[aria-busy="true"] .sparkle,
+            .generate-button[aria-busy="true"] .button-label {
+                display: none;
+            }
+
+            .generate-button[aria-busy="true"] .spinner {
+                display: block;
+            }
+
+            @keyframes spin {
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+
+            .status {
+                min-height: 20px;
+                margin: 13px 0 0;
+                color: var(--muted);
+                font-size: 12px;
+                line-height: 1.5;
+                text-align: center;
+            }
+
+            .status[data-state="error"] {
+                color: #bd394d;
+            }
+
+            .status[data-state="success"] {
+                color: #21865e;
+            }
+
+            .result {
+                margin-top: 18px;
+                padding: 18px;
+                border: 1px solid #e8e4f8;
+                border-radius: 13px;
+                background: #fbfaff;
+            }
+
+            .result[hidden] {
+                display: none;
+            }
+
+            .result-heading {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                margin-bottom: 12px;
+            }
+
+            .result-check {
+                display: grid;
+                width: 27px;
+                height: 27px;
+                place-items: center;
+                border-radius: 50%;
+                color: #21865e;
+                background: #e4f6ed;
+                font-size: 14px;
+                font-weight: 750;
+            }
+
+            .result-heading strong {
+                font-size: 13px;
+            }
+
+            audio {
+                display: block;
+                width: 100%;
+                height: 42px;
+            }
+
+            .page-footer {
+                margin: 20px 0 0;
+                color: #9699a8;
+                font-size: 11px;
+                text-align: center;
+            }
+
+            @media (max-width: 560px) {
+                .page-shell {
+                    width: min(100% - 28px, 500px);
+                    padding-top: 22px;
+                }
+
+                .topbar {
+                    margin-bottom: 38px;
+                }
+
+                .studio-card {
+                    border-radius: 16px;
+                }
+
+                .settings {
+                    grid-template-columns: 1fr;
+                    gap: 15px;
+                    margin-top: 21px;
+                }
+
+                .file-picker {
+                    flex-wrap: wrap;
+                }
+
+                .file-picker input {
+                    width: 100%;
+                    max-width: none;
+                    margin-left: 51px;
+                }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                *,
+                *::before,
+                *::after {
+                    scroll-behavior: auto !important;
+                    animation-duration: 0.01ms !important;
+                    animation-iteration-count: 1 !important;
+                    transition-duration: 0.01ms !important;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <main class="page-shell">
+            <header class="topbar">
+                <a class="brand" href="/" aria-label="Khmer Spark-TTS home">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path
+                                d="M12 3v18M8.5 7v10M5 10v4m10-7v10m3.5-7v4"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                            />
+                        </svg>
+                    </span>
+                    Khmer Spark-TTS
+                </a>
+                <span class="language-tag">Khmer voice studio</span>
+            </header>
+
+            <section class="intro" aria-labelledby="page-title">
+                <p class="eyebrow">Text to speech</p>
+                <h1 id="page-title">Give your words a voice.</h1>
+                <p class="intro-copy">
+                    Turn Khmer writing into expressive, natural-sounding speech in just a few
+                    moments.
+                </p>
+            </section>
+
+            <form class="studio-card" id="tts-form">
+                <div class="section-heading">
+                    <span class="step-number" aria-hidden="true">01</span>
+                    <div>
+                        <h2>Write your script</h2>
+                        <p>Start with the text you want to hear.</p>
+                    </div>
+                </div>
+
+                <label class="field-label" for="text">Khmer text</label>
+                <textarea
+                    id="text"
+                    name="text"
+                    rows="5"
+                    placeholder="សូមបញ្ចូលអត្ថបទភាសាខ្មែរនៅទីនេះ..."
+                    aria-describedby="text-hint character-count"
+                    required
+                ></textarea>
+                <div class="field-meta">
+                    <span id="text-hint">Write or paste your Khmer text here.</span>
+                    <span id="character-count" aria-live="polite">0 characters</span>
+                </div>
+
+                <div class="settings" aria-label="Voice settings">
+                    <div>
+                        <label class="field-label" for="gender">Voice</label>
+                        <select id="gender" name="gender">
+                            <option value="female">Female</option>
+                            <option value="male">Male</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label" for="pitch">Pitch</label>
+                        <select id="pitch" name="pitch">
+                            <option value="moderate">Moderate</option>
+                            <option value="low">Low</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label" for="speed">Speed</label>
+                        <select id="speed" name="speed">
+                            <option value="moderate">Moderate</option>
+                            <option value="low">Slow</option>
+                            <option value="high">Fast</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="upload-section">
+                    <label class="field-label" for="prompt_audio">
+                        Reference audio
+                        <span class="optional">Optional</span>
+                    </label>
+                    <div class="file-picker">
+                        <span class="upload-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path
+                                    d="M12 15V4m0 0L8 8m4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                />
+                            </svg>
+                        </span>
+                        <span class="file-copy">
+                            <strong id="file-name">Add a voice sample</strong>
+                            <span id="file-detail">Use a WAV file for voice cloning</span>
+                        </span>
+                        <input
+                            type="file"
+                            id="prompt_audio"
+                            name="prompt_audio"
+                            accept="audio/*,.wav"
+                            aria-label="Choose reference audio"
+                        />
+                    </div>
+                    <p class="hint">
+                        Upload a short reference recording to create speech in that voice. Without
+                        one, choose the voice settings above.
+                    </p>
+                </div>
+
+                <button class="generate-button" id="btn" type="submit" aria-busy="false">
+                    <svg class="sparkle" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path
+                            d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"
+                            stroke="currentColor"
+                            stroke-width="1.7"
+                            stroke-linejoin="round"
+                        />
+                        <path
+                            d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"
+                            fill="currentColor"
+                        />
+                    </svg>
+                    <span class="spinner" aria-hidden="true"></span>
+                    <span class="button-label">Generate speech</span>
+                </button>
+                <p class="status" id="status" role="status" aria-live="polite"></p>
+
+                <section class="result" id="result" aria-label="Generated speech" hidden>
+                    <div class="result-heading">
+                        <span class="result-check" aria-hidden="true">✓</span>
+                        <strong>Your speech is ready</strong>
+                    </div>
+                    <audio id="player" controls preload="metadata">
+                        Your browser does not support audio playback.
+                    </audio>
+                </section>
+            </form>
+
+            <p class="page-footer">Made for Khmer voices, powered by Spark-TTS.</p>
+        </main>
+
+        <script>
+            const formElement = document.getElementById("tts-form");
+            const textInput = document.getElementById("text");
+            const fileInput = document.getElementById("prompt_audio");
+            const button = document.getElementById("btn");
+            const status = document.getElementById("status");
+            const player = document.getElementById("player");
+            const result = document.getElementById("result");
+            let audioUrl;
+
+            textInput.addEventListener("input", () => {
+                const count = textInput.value.length;
+                document.getElementById("character-count").textContent =
+                    `${count} ${count === 1 ? "character" : "characters"}`;
+            });
+
+            fileInput.addEventListener("change", () => {
+                const file = fileInput.files[0];
+                document.getElementById("file-name").textContent = file
+                    ? file.name
+                    : "Add a voice sample";
+                document.getElementById("file-detail").textContent = file
+                    ? `${(file.size / (1024 * 1024)).toFixed(2)} MB · Ready to use`
+                    : "Use a WAV file for voice cloning";
+            });
+
+            formElement.addEventListener("submit", async (event) => {
+                event.preventDefault();
+                const text = textInput.value.trim();
+                if (!text) {
+                    status.dataset.state = "error";
+                    status.textContent = "Enter some Khmer text before generating speech.";
+                    textInput.focus();
+                    return;
+                }
+
+                const form = new FormData();
+                form.append("text", textInput.value);
+                const file = fileInput.files[0];
+                if (file) {
+                    form.append("prompt_audio", file);
+                } else {
+                    form.append("gender", document.getElementById("gender").value);
+                    form.append("pitch", document.getElementById("pitch").value);
+                    form.append("speed", document.getElementById("speed").value);
+                }
+
+                button.disabled = true;
+                button.setAttribute("aria-busy", "true");
+                status.dataset.state = "loading";
+                status.textContent = "Creating your audio. This may take a moment…";
+                result.hidden = true;
+
+                try {
+                    const response = await fetch("/tts", { method: "POST", body: form });
+                    if (!response.ok) {
+                        const message = await response.text();
+                        throw new Error(message || `Request failed (${response.status}).`);
+                    }
+
+                    const blob = await response.blob();
+                    if (audioUrl) URL.revokeObjectURL(audioUrl);
+                    audioUrl = URL.createObjectURL(blob);
+                    player.src = audioUrl;
+                    result.hidden = false;
+                    status.dataset.state = "success";
+                    status.textContent = "Your speech is ready to play.";
+                    result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                } catch (error) {
+                    status.dataset.state = "error";
+                    status.textContent = `Unable to generate speech: ${error.message}`;
+                } finally {
+                    button.disabled = false;
+                    button.setAttribute("aria-busy", "false");
+                }
+            });
+        </script>
+    </body>
+</html>
