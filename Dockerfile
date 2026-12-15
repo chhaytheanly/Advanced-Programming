@@ -20,7 +20,10 @@ RUN python -c "import torch; print(f'torch=={torch.__version__.split(\"+\")[0]}'
         fastapi==0.115.0 uvicorn==0.30.6 python-multipart soundfile && \
     rm -f /tmp/constraints.txt /tmp/spark_reqs.txt
 
-COPY app.py index.html /app/
+COPY src/api /app/src/api 
+
+COPY src/web /app/src/web
 
 EXPOSE 8000
-CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
+
+CMD ["uvicorn", "app:src.api.app", "--host", "0.0.0.0", "--port", "8000"]
