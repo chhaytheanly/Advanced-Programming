@@ -12,7 +12,7 @@ app = FastAPI(title="Khmer Spark-TTS API")
 
 @app.get("/")
 def serve_ui():
-    return FileResponse("/app/index.html")
+    return FileResponse("/app/src/web/index.html")
 
 
 @app.get("/health")
